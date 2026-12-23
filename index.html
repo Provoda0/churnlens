@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChurnLens — Churn risk you can see and explain</title>
+    <meta
+      name="description"
+      content="ChurnLens turns a customer profile into a calibrated churn risk score, the reasons behind it and the next best retention move."
+    />
+    <meta name="theme-color" content="#0d2a21" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#scorer">Skip to the live scorer</a>
+
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.4L19 10l-5.1 1.6L12 17l-1.9-5.4L5 10l5.1-1.6L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" /></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" /><path d="M14 3v5h5M8.5 13h7M8.5 17h5" /></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5" /></symbol>
+      <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.2" /><circle cx="18" cy="5" r="2.2" /><path d="M8 19h5a4 4 0 0 0 0-8H9a3.5 3.5 0 0 1 0-7h6.8" /></symbol>
+    </svg>
+
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="ChurnLens home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <circle cx="27" cy="27" r="16" />
+              <path d="M39 39L52 52" />
+              <circle class="brand-pupil" cx="27" cy="27" r="5" />
+            </svg>
+          </span>
+          <span class="brand-name">Churn<span>Lens</span></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="#scorer">Scorer</a>
+          <a href="#batch">Batch scoring</a>
+          <a href="#model">Model card</a>
+          <a href="#how">How it works</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="header-link" href="https://github.com/Provoda0/churnlens#api" target="_blank" rel="noopener">
+            Docs &amp; API
+            <svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>
+          </a>
+        </div>
+      </div>
+    </header>
+    <div class="static-note" role="note"><strong>Live demo</strong> Model inference runs entirely in your browser — no server needed. The FastAPI backend and training code are in the GitHub repository.</div>
+
+    <main id="top">
+      <!-- ============================================================ HERO -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Customer retention intelligence</p>
+            <h1>See churn risk <em>before</em> it walks out the door.</h1>
+            <p class="hero-lead">
+              ChurnLens turns a customer profile into a calibrated risk score, the reasons behind it and the
+              next best retention move — in one API call.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#scorer">
+                Score a customer
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </a>
+              <a class="btn btn-ghost" href="#model">Explore the model</a>
+            </div>
+            <ul class="hero-points" aria-label="Project highlights">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>PyTorch MLP</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Integrated Gradients</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>FastAPI + batch CSV</li>
+            </ul>
+          </div>
+
+          <div class="hero-visual" aria-label="Sample ChurnLens assessment">
+            <div class="orbit orbit-one" aria-hidden="true"></div>
+            <div class="orbit orbit-two" aria-hidden="true"></div>
+            <div class="preview-card">
+              <div class="preview-head">
+                <div>
+                  <span class="preview-kicker">Live sample</span>
+                  <span class="preview-sub">New fiber customer</span>
+                </div>
+                <span class="tier-badge high" id="hero-tier-badge"><span class="dot"></span><span id="hero-tier-text">High risk</span></span>
+              </div>
+
+              <div class="preview-main">
+                <div class="preview-donut" id="hero-donut" style="--value: 82.4">
+                  <div class="preview-donut-inner">
+                    <span id="hero-score">82.4%</span>
+                    <small>churn risk</small>
+                  </div>
+                </div>
+                <div class="preview-main-copy">
+                  <span class="preview-main-label">Estimated probability</span>
+                  <strong id="hero-verdict">Act before the first renewal window.</strong>
+                  <p id="hero-summary">Fiber optic and a month-to-month contract are pulling this score up.</p>
+                </div>
+              </div>
+
+              <div class="preview-divider"></div>
+              <span class="preview-list-title">Top drivers</span>
+              <div class="preview-drivers" id="hero-drivers">
+                <div class="preview-driver">
+                  <span>Fiber optic</span>
+                  <div class="preview-track"><span style="width: 100%"></span></div>
+                  <strong>+18.1 pp</strong>
+                </div>
+                <div class="preview-driver">
+                  <span>Month-to-month</span>
+                  <div class="preview-track"><span style="width: 95%"></span></div>
+                  <strong>+17.2 pp</strong>
+                </div>
+                <div class="preview-driver">
+                  <span>Tenure · 2 mo</span>
+                  <div class="preview-track"><span style="width: 88%"></span></div>
+                  <strong>+16.0 pp</strong>
+                </div>
+              </div>
+
+              <div class="preview-footer">
+                <span><span class="live-dot" aria-hidden="true"></span>Model v1.0.0</span>
+                <span>Test ROC-AUC <strong id="hero-auc">0.852</strong></span>
+              </div>
+            </div>
+            <div class="floating-chip chip-top" aria-hidden="true">
+              <svg class="icon"><use href="#i-spark" /></svg>
+              <span><strong>17</strong> behavioural signals</span>
+            </div>
+            <div class="floating-chip chip-bottom" aria-hidden="true">
+              <svg class="icon"><use href="#i-route" /></svg>
+              <span><strong>3</strong> next best actions</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="container">
+          <div class="stats-strip" aria-label="Model performance at a glance">
+            <div class="stat">
+              <span class="stat-label">Test ROC-AUC</span>
+              <strong class="stat-value" id="stat-auc">0.852</strong>
+              <span class="stat-note">Ranking quality on unseen customers</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Test PR-AUC</span>
+              <strong class="stat-value" id="stat-pr">0.660</strong>
+              <span class="stat-note">Precision–recall balance for the churn class</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Recall at tuned threshold</span>
+              <strong class="stat-value" id="stat-recall">68.9%</strong>
+              <span class="stat-note">Share of real churners the model catches</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Customers in the dataset</span>
+              <strong class="stat-value" id="stat-rows">7,043</strong>
+              <span class="stat-note">Stratified 70 / 15 / 15 train–validation–test split</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================== SCORER -->
+      <section class="section scorer-section" id="scorer">
+        <div class="container">
+          <div class="section-heading split-heading">
+            <div>
+              <p class="eyebrow">Live scorer</p>
+              <h2>From profile to <em>plan</em> in seconds.</h2>
+            </div>
+            <p class="section-lead">
+              Pick a sample profile or tune the details yourself. Every score comes with the drivers that moved
+              it and a practical next step for the retention conversation.
+            </p>
+          </div>
+
+          <div class="preset-bar" role="group" aria-label="Sample customer profiles">
+            <span class="preset-label">Try a profile</span>
+            <button type="button" class="preset-chip is-active" data-preset="new" aria-pressed="true">High-risk new customer</button>
+            <button type="button" class="preset-chip" data-preset="loyal" aria-pressed="false">Loyal two-year account</button>
+            <button type="button" class="preset-chip" data-preset="fiber" aria-pressed="false">Settling-in fiber customer</button>
+          </div>
+
+          <div class="scorer-grid">
+            <form class="form-card" id="score-form" novalidate>
+              <fieldset class="form-group">
+                <legend><span class="step-index">01</span>Relationship</legend>
+
+                <div class="field">
+                  <div class="field-head">
+                    <label for="tenure-number">Tenure</label>
+                    <span class="hint">How long they have been a customer</span>
+                  </div>
+                  <div class="range-row">
+                    <input type="range" id="tenure" min="0" max="72" step="1" value="2" aria-label="Tenure in months" />
+                    <div class="number-wrap">
+                      <input type="number" id="tenure-number" min="0" max="120" step="1" value="2" inputmode="numeric" />
+                      <span>mo</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span class="field-label" id="contract-label">Contract</span>
+                  <div class="segmented" role="radiogroup" aria-labelledby="contract-label">
+                    <label><input type="radio" name="contract" value="Month-to-month" checked /><span>Month-to-month</span></label>
+                    <label><input type="radio" name="contract" value="One year" /><span>One year</span></label>
+                    <label><input type="radio" name="contract" value="Two year" /><span>Two year</span></label>
+                  </div>
+                </div>
+
+                <div class="toggle-grid">
+                  <label class="toggle-card">
+                    <input type="checkbox" id="partner" />
+                    <span class="switch" aria-hidden="true"></span>
+                    <span class="toggle-copy"><strong>Partner</strong><small>Lives with a partner</small></span>
+                  </label>
+                  <label class="toggle-card">
+                    <input type="checkbox" id="dependents" />
+                    <span class="switch" aria-hidden="true"></span>
+                    <span class="toggle-copy"><strong>Dependents</strong><small>Has dependents at home</small></span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-group">
+                <legend><span class="step-index">02</span>Services &amp; billing</legend>
+
+                <div class="field">
+                  <span class="field-label" id="internet-label">Internet service</span>
+                  <div class="segmented" role="radiogroup" aria-labelledby="internet-label">
+                    <label><input type="radio" name="internet_service" value="DSL" /><span>DSL</span></label>
+                    <label><input type="radio" name="internet_service" value="Fiber optic" checked /><span>Fiber optic</span></label>
+                    <label><input type="radio" name="internet_service" value="No" /><span>No internet</span></label>
+                  </div>
+                </div>
+
+                <div class="toggle-grid">
+                  <label class="toggle-card">
+                    <input type="checkbox" id="phone_service" checked />
+                    <span class="switch" aria-hidden="true"></span>
+                    <span class="toggle-copy"><strong>Phone service</strong><small>Active voice line</small></span>
+                  </label>
+                  <label class="toggle-card" id="multiple-lines-card">
+                    <input type="checkbox" id="multiple_lines" />
+                    <span class="switch" aria-hidden="true"></span>
+                    <span class="toggle-copy"><strong>Multiple lines</strong><small id="multiple-lines-hint">Two or more phone lines</small></span>
+                  </label>
+                </div>
+
+                <div class="field">
+                  <div class="field-head">
+                    <span class="field-label" id="addons-label">Internet add-ons</span>
+                    <span class="hint" id="addons-hint">Select everything included in the plan</span>
+                  </div>
+                  <div class="addon-grid" role="group" aria-labelledby="addons-label">
+                    <label class="addon-card">
+                      <input type="checkbox" id="online_security" />
+                      <span class="addon-check" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
+                      <span><strong>Online security</strong><small>Threat protection</small></span>
+                    </label>
+                    <label class="addon-card">
+                      <input type="checkbox" id="online_backup" />
+                      <span class="addon-check" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
+                      <span><strong>Online backup</strong><small>Cloud file backup</small></span>
+                    </label>
+                    <label class="addon-card">
+                      <input type="checkbox" id="device_protection" />
+                      <span class="addon-check" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
+                      <span><strong>Device protection</strong><small>Hardware coverage</small></span>
+                    </label>
+                    <label class="addon-card">
+                      <input type="checkbox" id="tech_support" />
+                      <span class="addon-check" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
+                      <span><strong>Tech support</strong><small>Priority help desk</small></span>
+                    </label>
+                    <label class="addon-card">
+                      <input type="checkbox" id="streaming_tv" checked />
+                      <span class="addon-check" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
+                      <span><strong>Streaming TV</strong><small>Live TV package</small></span>
+                    </label>
+                    <label class="addon-card">
+                      <input type="checkbox" id="streaming_movies" checked />
+                      <span class="addon-check" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
+                      <span><strong>Streaming movies</strong><small>On-demand library</small></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="field-head">
+                    <label for="payment_method">Payment method</label>
+                    <span class="hint">How the monthly bill is paid</span>
+                  </div>
+                  <div class="select-wrap">
+                    <select id="payment_method">
+                      <option value="Electronic check">Electronic check</option>
+                      <option value="Mailed check">Mailed check</option>
+                      <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                      <option value="Credit card (automatic)">Credit card (automatic)</option>
+                    </select>
+                    <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+                  </div>
+                </div>
+
+                <div class="toggle-grid">
+                  <label class="toggle-card">
+                    <input type="checkbox" id="paperless_billing" checked />
+                    <span class="switch" aria-hidden="true"></span>
+                    <span class="toggle-copy"><strong>Paperless billing</strong><small>Digital invoices and receipts</small></span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-group">
+                <legend><span class="step-index">03</span>Bill</legend>
+
+                <div class="field">
+                  <div class="field-head">
+                    <label for="monthly-number">Monthly charges</label>
+                    <span class="hint">Current recurring bill</span>
+                  </div>
+                  <div class="range-row">
+                    <input type="range" id="monthly_charges" min="10" max="150" step="0.01" value="94.85" aria-label="Monthly charges in US dollars" />
+                    <div class="number-wrap">
+                      <span class="prefix">$</span>
+                      <input type="number" id="monthly-number" min="0" max="1000" step="0.01" value="94.85" inputmode="decimal" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="field-head">
+                    <label for="total_charges">Total charges to date</label>
+                    <span class="hint">Lifetime amount billed</span>
+                  </div>
+                  <div class="number-wrap number-wrap-wide">
+                    <span class="prefix">$</span>
+                    <input type="number" id="total_charges" min="0" max="200000" step="0.01" value="188.50" inputmode="decimal" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="form-footer">
+                <button type="submit" class="btn btn-primary btn-wide" id="score-button">
+                  <span class="btn-label">Score this customer</span>
+                  <span class="spinner spinner-light" aria-hidden="true"></span>
+                  <svg class="icon btn-icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </button>
+                <p class="form-note">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
+                  Gender and senior-citizen status are never used. Scores are decision support, not automatic actions.
+                </p>
+              </div>
+            </form>
+
+            <aside class="result-card" id="result-card" aria-live="polite" aria-busy="false">
+              <div class="result-top">
+                <div>
+                  <p class="card-eyebrow">Churn assessment</p>
+                  <h3 class="sr-only">Assessment result</h3>
+                </div>
+                <span class="model-pill" id="model-version-pill">v1.0.0</span>
+              </div>
+
+              <div class="result-loading" id="result-loading">
+                <div class="skeleton skeleton-gauge"></div>
+                <div class="skeleton skeleton-pill"></div>
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line short"></div>
+                <div class="skeleton skeleton-block"></div>
+                <div class="skeleton skeleton-block"></div>
+              </div>
+
+              <div class="result-content" id="result-content" hidden>
+                <div class="gauge-wrap">
+                  <svg class="gauge" viewBox="0 0 220 132" role="img" aria-labelledby="gauge-title">
+                    <title id="gauge-title">Churn probability gauge</title>
+                    <path class="gauge-track" d="M 24 112 A 86 86 0 0 1 196 112" pathLength="100" />
+                    <path class="gauge-fill" id="gauge-fill" d="M 24 112 A 86 86 0 0 1 196 112" pathLength="100" />
+                  </svg>
+                  <div class="gauge-center">
+                    <span class="gauge-number"><span id="result-percent">0.0</span><small>%</small></span>
+                    <span class="gauge-caption">churn probability</span>
+                  </div>
+                  <span class="gauge-min">0%</span>
+                  <span class="gauge-max">100%</span>
+                </div>
+
+                <div class="result-verdict">
+                  <span class="tier-badge" id="result-badge"><span class="dot"></span><span id="result-badge-text">Low risk</span></span>
+                  <span class="threshold-note" id="result-threshold">Flag threshold 0.41</span>
+                </div>
+                <p class="result-summary" id="result-summary"></p>
+
+                <div class="drivers-block">
+                  <div class="block-head">
+                    <h4>Why this score</h4>
+                    <p>Integrated Gradients vs. a stable reference profile, in percentage points.</p>
+                  </div>
+                  <div class="driver-list" id="driver-list"></div>
+                  <button type="button" class="link-button" id="toggle-drivers" aria-expanded="false">
+                    <span id="toggle-drivers-label">Show all factors</span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+                  </button>
+                </div>
+
+                <div class="actions-block">
+                  <div class="block-head">
+                    <h4>Recommended next steps</h4>
+                    <p>Rules map the top risk drivers to a practical retention playbook.</p>
+                  </div>
+                  <ol class="action-list" id="action-list"></ol>
+                </div>
+
+                <p class="result-disclaimer">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
+                  <span>Explanations describe associations learned from historical data, not causal effects.</span>
+                </p>
+              </div>
+
+              <div class="result-error" id="result-error" hidden>
+                <span class="error-icon">!</span>
+                <h3>We couldn't score that profile.</h3>
+                <p id="result-error-text">Check that the API is running and try again.</p>
+                <button type="button" class="btn btn-ghost btn-small" id="retry-button">Try again</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================== BATCH -->
+      <section class="section batch-section" id="batch">
+        <div class="container batch-grid">
+          <div class="batch-copy">
+            <p class="eyebrow">Batch scoring</p>
+            <h2>Score a whole book of customers in <em>one upload.</em></h2>
+            <p class="section-lead">
+              Drop in a CSV with up to 500 rows. ChurnLens returns a risk score, tier and top driver for every
+              account — ready for your CRM, outreach queue or next retention sprint.
+            </p>
+            <ul class="check-list">
+              <li>
+                <span class="check-icon"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
+                <div><strong>One model, one explanation method.</strong> Every row runs through the same PyTorch MLP and Integrated Gradients as the single scorer.</div>
+              </li>
+              <li>
+                <span class="check-icon"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
+                <div><strong>Validated before scoring.</strong> Every row is checked for missing columns, types and value ranges before inference; problems are reported with the CSV row number.</div>
+              </li>
+              <li>
+                <span class="check-icon"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
+                <div><strong>Portable results.</strong> Download the scored rows as CSV and sort the queue by risk in your own tools.</div>
+              </li>
+            </ul>
+            <div class="batch-links">
+              <a class="btn btn-dark-outline" href="assets/sample_batch.csv" download>
+                <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+                Download sample CSV
+              </a>
+              <a class="text-link" href="https://github.com/Provoda0/churnlens#api" target="_blank" rel="noopener">
+                API reference
+                <svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="batch-panel">
+            <div class="upload-zone" id="upload-zone">
+              <input type="file" id="batch-file" accept=".csv,text/csv" hidden />
+              <div class="upload-idle" id="upload-idle">
+                <span class="upload-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg></span>
+                <h3>Drop a CSV here</h3>
+                <p>or <button type="button" class="text-link" id="browse-button">browse your files</button></p>
+                <span class="upload-meta">CSV only · 1 MB max · up to 500 rows</span>
+              </div>
+              <div class="upload-progress" id="upload-progress" hidden>
+                <span class="spinner spinner-dark" aria-hidden="true"></span>
+                <div><strong>Scoring rows…</strong><span id="upload-filename">your-file.csv</span></div>
+              </div>
+            </div>
+
+            <div class="batch-error" id="batch-error" role="alert" hidden>
+              <span class="error-icon">!</span>
+              <div><strong>We couldn't score that file.</strong><p id="batch-error-text"></p></div>
+            </div>
+
+            <div class="batch-results" id="batch-results" hidden>
+              <div class="batch-summary" id="batch-summary"></div>
+              <div class="table-wrap">
+                <table class="batch-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Row</th>
+                      <th scope="col">Churn risk</th>
+                      <th scope="col">Tier</th>
+                      <th scope="col">Top risk driver</th>
+                    </tr>
+                  </thead>
+                  <tbody id="batch-tbody"></tbody>
+                </table>
+              </div>
+              <p class="table-note" id="batch-note"></p>
+              <div class="batch-actions">
+                <button type="button" class="btn btn-primary btn-small" id="download-batch">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+                  Download results CSV
+                </button>
+                <button type="button" class="btn btn-ghost btn-small" id="reset-batch">Score another file</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================== MODEL -->
+      <section class="section model-section" id="model">
+        <div class="container">
+          <div class="section-heading split-heading">
+            <div>
+              <p class="eyebrow eyebrow-light">Model card</p>
+              <h2>A model you can <em>interrogate.</em></h2>
+            </div>
+            <p class="section-lead section-lead-light">
+              No black box. Here is the held-out performance, the baseline comparison, the attributes we left
+              out and the signals the network leans on.
+            </p>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span class="metric-label">ROC-AUC</span>
+              <strong class="metric-value" id="metric-auc">0.852</strong>
+              <span class="metric-note">Held-out test set · 1,057 customers</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">PR-AUC</span>
+              <strong class="metric-value" id="metric-pr">0.660</strong>
+              <span class="metric-note">2.5× the 26.5% churn base rate</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">Recall</span>
+              <strong class="metric-value" id="metric-recall">68.9%</strong>
+              <span class="metric-note">At threshold <span id="metric-threshold">0.41</span> tuned on validation F1</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">F1 score</span>
+              <strong class="metric-value" id="metric-f1">0.633</strong>
+              <span class="metric-note">Precision <span id="metric-precision">58.5%</span> · accuracy <span id="metric-accuracy">78.8%</span></span>
+            </article>
+          </div>
+
+          <div class="model-grid">
+            <article class="model-panel">
+              <div class="panel-head">
+                <h3>MLP vs. logistic baseline</h3>
+                <span class="panel-tag">Same split · same features</span>
+              </div>
+              <p class="panel-intro">
+                The baseline is a deliberate sanity check. Both models see the same 17 raw fields and engineered
+                signals, and both are scored once on the untouched test set.
+              </p>
+              <div class="table-wrap table-wrap-dark">
+                <table class="compare-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Model</th>
+                      <th scope="col">ROC-AUC</th>
+                      <th scope="col">PR-AUC</th>
+                      <th scope="col">Recall</th>
+                      <th scope="col">F1</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="is-primary">
+                      <td>ChurnLens MLP <span class="mini-tag">deployed</span></td>
+                      <td id="cmp-mlp-auc">0.852</td>
+                      <td id="cmp-mlp-pr">0.660</td>
+                      <td id="cmp-mlp-recall">68.9%</td>
+                      <td id="cmp-mlp-f1">0.633</td>
+                    </tr>
+                    <tr>
+                      <td>Logistic regression <span class="mini-tag mini-tag-muted">baseline</span></td>
+                      <td id="cmp-lr-auc">0.853</td>
+                      <td id="cmp-lr-pr">0.665</td>
+                      <td id="cmp-lr-recall">81.8%</td>
+                      <td id="cmp-lr-f1">0.630</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="panel-note">
+                The regularized baseline matches the MLP's ranking quality — a useful reminder that tabular
+                problems are strong baselines' home turf. The MLP is kept for nonlinear interactions and
+                gradient-based explanations, and the baseline is reported here rather than hidden.
+              </p>
+
+              <div class="confusion-row">
+                <div>
+                  <span class="mini-heading">Confusion matrix · MLP at <span id="cm-threshold">0.41</span></span>
+                  <div class="confusion-grid" aria-label="Confusion matrix on the test set">
+                    <div class="cm-cell"><span>True negative</span><strong id="cm-tn">640</strong></div>
+                    <div class="cm-cell"><span>False positive</span><strong id="cm-fp">137</strong></div>
+                    <div class="cm-cell"><span>False negative</span><strong id="cm-fn">87</strong></div>
+                    <div class="cm-cell cm-positive"><span>True positive</span><strong id="cm-tp">193</strong></div>
+                  </div>
+                </div>
+                <dl class="training-facts">
+                  <div><dt>Architecture</dt><dd id="fact-arch">MLP 51 → 128 → 64 → 1</dd></div>
+                  <div><dt>Parameters</dt><dd id="fact-params">15,361</dd></div>
+                  <div><dt>Training</dt><dd id="fact-epochs">29 epochs · early stopping</dd></div>
+                  <div><dt>Framework</dt><dd id="fact-framework">PyTorch</dd></div>
+                </dl>
+              </div>
+            </article>
+
+            <article class="model-panel">
+              <div class="panel-head">
+                <h3>What moves the model</h3>
+                <span class="panel-tag">Permutation importance</span>
+              </div>
+              <p class="panel-intro">
+                Mean drop in test ROC-AUC when one raw column is shuffled five times. Longer bars mean the
+                network relies on that signal more.
+              </p>
+              <div class="global-drivers" id="global-drivers">
+                <div class="global-driver"><span>Total charges</span><div class="global-track"><span style="width: 100%"></span></div><strong>0.352</strong></div>
+                <div class="global-driver"><span>Tenure</span><div class="global-track"><span style="width: 44%"></span></div><strong>0.153</strong></div>
+                <div class="global-driver"><span>Monthly charges</span><div class="global-track"><span style="width: 10%"></span></div><strong>0.035</strong></div>
+                <div class="global-driver"><span>Contract</span><div class="global-track"><span style="width: 7%"></span></div><strong>0.026</strong></div>
+                <div class="global-driver"><span>Internet service</span><div class="global-track"><span style="width: 6%"></span></div><strong>0.022</strong></div>
+                <div class="global-driver"><span>Tech support</span><div class="global-track"><span style="width: 2%"></span></div><strong>0.005</strong></div>
+              </div>
+              <div class="dataset-card">
+                <div class="dataset-head">
+                  <svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg>
+                  <span>Dataset &amp; features</span>
+                </div>
+                <div class="dataset-stats">
+                  <div><strong id="dataset-rows">7,043</strong><span>customers</span></div>
+                  <div><strong id="dataset-churn">26.5%</strong><span>churn rate</span></div>
+                  <div><strong id="dataset-features">17</strong><span>raw features</span></div>
+                  <div><strong id="dataset-missing">11</strong><span>zero bills imputed</span></div>
+                </div>
+                <p>
+                  IBM Telco Customer Churn, split 70 / 15 / 15 with stratification. Customer ID, gender and
+                  senior-citizen status are excluded; the 11 new customers with no bill history get a zero
+                  total-charge value.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="pipeline" id="how">
+            <div class="pipeline-head">
+              <div>
+                <p class="eyebrow eyebrow-light">How it works</p>
+                <h3>Four steps from a profile to a decision.</h3>
+              </div>
+              <p class="pipeline-lead">Training and inference share the same preprocessing pipeline, so the model sees the same world in production as it did in evaluation.</p>
+            </div>
+            <ol class="pipeline-steps">
+              <li class="pipeline-step">
+                <span class="pipeline-number">01</span>
+                <span class="pipeline-icon"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg></span>
+                <h4>Profile</h4>
+                <p>17 behavioural, service and billing fields. Sensitive demographics never enter the model.</p>
+              </li>
+              <li class="pipeline-step">
+                <span class="pipeline-number">02</span>
+                <span class="pipeline-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg></span>
+                <h4>Features</h4>
+                <p>One-hot encoding, scaling and nine engineered signals such as bill-versus-history and add-on depth.</p>
+              </li>
+              <li class="pipeline-step">
+                <span class="pipeline-number">03</span>
+                <span class="pipeline-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark" /></svg></span>
+                <h4>PyTorch MLP</h4>
+                <p>51 inputs → 128 → 64 → 1 logit, with BatchNorm, dropout, AdamW and early stopping on validation AUC.</p>
+              </li>
+              <li class="pipeline-step">
+                <span class="pipeline-number">04</span>
+                <span class="pipeline-icon"><svg class="icon" aria-hidden="true"><use href="#i-route" /></svg></span>
+                <h4>Score + why</h4>
+                <p>A calibrated risk tier, Integrated Gradients drivers and a three-step retention playbook from the scoring runtime.</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="responsibility-grid">
+            <article class="resp-card">
+              <span class="resp-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg></span>
+              <h3>Sensitive attributes stay out</h3>
+              <p>Gender and senior-citizen status are not predictors. The score is built from services, contract, tenure and billing behaviour only.</p>
+            </article>
+            <article class="resp-card">
+              <span class="resp-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg></span>
+              <h3>Held-out test, not a demo split</h3>
+              <p>Final metrics come from 15% of customers the model never saw during training, early stopping or threshold tuning.</p>
+            </article>
+            <article class="resp-card">
+              <span class="resp-icon"><svg class="icon" aria-hidden="true"><use href="#i-route" /></svg></span>
+              <h3>Attribution, not causation</h3>
+              <p>Integrated Gradients reconstructs a prediction from a stable reference profile. It explains the model's reasoning, not real-world cause and effect.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand brand-light" href="#top" aria-label="ChurnLens home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <circle cx="27" cy="27" r="16" />
+                <path d="M39 39L52 52" />
+                <circle class="brand-pupil" cx="27" cy="27" r="5" />
+              </svg>
+            </span>
+            <span class="brand-name">Churn<span>Lens</span></span>
+          </a>
+          <p>Transparent churn intelligence, built as an end-to-end machine learning portfolio project.</p>
+        </div>
+        <div class="footer-links">
+          <span class="footer-heading">Explore</span>
+          <a href="#scorer">Live scorer</a>
+          <a href="#batch">Batch scoring</a>
+          <a href="#model">Model card</a>
+          <a href="https://github.com/Provoda0/churnlens#api" target="_blank" rel="noopener">Interactive Docs &amp; API</a>
+        </div>
+        <div class="footer-meta">
+          <span class="footer-heading">Built with</span>
+          <p>Python · PyTorch · FastAPI · scikit-learn · vanilla JavaScript</p>
+          <p class="footer-fine">Dataset: IBM Telco Customer Churn (public). Scores are for portfolio demonstration and decision support.</p>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© <span id="footer-year">2026</span> ChurnLens</span>
+        <span>Model v1.0.0 · Built for clarity, not black boxes.</span>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script>window.CHURNLENS_STATIC = true;</script>
+    <script src="static-model.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>

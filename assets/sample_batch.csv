@@ -1,0 +1,13 @@
+partner,dependents,tenure,phone_service,multiple_lines,internet_service,online_security,online_backup,device_protection,tech_support,streaming_tv,streaming_movies,contract,paperless_billing,payment_method,monthly_charges,total_charges
+True,True,72,True,True,DSL,True,True,False,True,True,False,Two year,False,Mailed check,74.55,5430.65
+False,False,51,True,False,No,False,False,False,False,False,False,Two year,False,Mailed check,20.45,1042.65
+True,False,71,True,False,Fiber optic,True,True,True,True,True,False,Two year,True,Electronic check,99.4,7168.25
+False,True,11,False,False,DSL,True,False,False,True,False,False,One year,True,Mailed check,36.05,402.6
+False,False,39,True,True,Fiber optic,True,True,False,False,True,True,Month-to-month,True,Electronic check,106.4,4040.65
+True,False,3,False,False,DSL,False,True,False,False,False,False,Month-to-month,False,Credit card (automatic),29.8,94.4
+False,True,4,True,False,DSL,True,False,False,False,False,False,Month-to-month,True,Electronic check,49.4,184.4
+True,False,29,True,True,Fiber optic,False,True,True,False,False,True,Month-to-month,True,Electronic check,95.9,2745.2
+False,False,2,True,True,Fiber optic,False,False,False,False,True,True,Month-to-month,True,Electronic check,93.85,196.75
+False,False,2,True,True,Fiber optic,False,False,False,False,True,False,Month-to-month,True,Electronic check,85.55,187.45
+False,True,1,True,True,Fiber optic,False,False,False,False,True,True,Month-to-month,True,Electronic check,93.3,93.3
+True,False,6,True,False,Fiber optic,False,True,False,False,False,True,Month-to-month,True,Electronic check,84.2,519.15
