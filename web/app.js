@@ -136,7 +136,49 @@
     return `${number > 0 ? "+" : "−"}${Math.abs(number).toFixed(1)} pp`;
   }
 
+  const STATIC_MODE =
+    typeof window !== "undefined" &&
+    window.CHURNLENS_STATIC === true &&
+    Boolean(window.ChurnLensStatic);
+
+  let staticClientPromise = null;
+
+  function getStaticClient() {
+    if (!staticClientPromise) {
+      staticClientPromise = window.ChurnLensStatic.createClient().catch((error) => {
+        staticClientPromise = null;
+        throw error;
+      });
+    }
+    return staticClientPromise;
+  }
+
+  async function staticApiRequest(url, options = {}) {
+    const client = await getStaticClient();
+
+    if (url === "/api/model-info") {
+      return client.getModelInfo();
+    }
+    if (url === "/api/predict") {
+      let payload = {};
+      try {
+        payload = JSON.parse(options.body || "{}");
+      } catch (parseError) {
+        throw new Error("The customer profile is not valid JSON.");
+      }
+      return client.predict(payload);
+    }
+    if (url === "/api/predict/batch") {
+      const file = options.body && typeof options.body.get === "function" ? options.body.get("file") : null;
+      if (!file) throw new Error("No CSV file was selected.");
+      return client.predictBatch(file);
+    }
+    throw new Error("This endpoint is not available in the static demo.");
+  }
+
   async function apiRequest(url, options = {}) {
+    if (STATIC_MODE) return staticApiRequest(url, options);
+
     let response;
     try {
       response = await fetch(url, options);

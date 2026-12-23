@@ -4,7 +4,11 @@
 
 ChurnLens turns a customer profile into four useful things: a churn probability, a risk tier, the
 factors that moved the score, and a short retention playbook. It ships with a responsive dashboard, a
-documented REST API, batch CSV scoring, a reproducible training pipeline and a 51-test suite.
+documented REST API, batch CSV scoring, a reproducible training pipeline and a 56-test suite.
+
+**Live demo:** https://provoda0.github.io/churnlens/ — runs entirely in your browser on GitHub Pages;
+no server, installation or cold start is required.  
+**Source:** https://github.com/Provoda0/churnlens
 
 ![Python](https://img.shields.io/badge/Python-3.12-0d2a21)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.16-d4533b)
@@ -27,9 +31,11 @@ decision a retention team could actually discuss:
   drivers. They are not one-at-a-time counterfactuals that break engineered ratios.
 - **From score to next step.** Top risk drivers map to a transparent rule-based playbook: term-plan
   incentives, proactive fiber service reviews, autopay switches, support bundles and more.
-- **A complete serving stack.** FastAPI, Pydantic validation, single and batch endpoints, CSV export,
-  a self-contained dashboard with no build step, Docker, Render blueprint and a reproducible training
-  CLI.
+- **A complete serving stack, twice.** FastAPI, Pydantic validation, single and batch endpoints and CSV
+  export power the server build. The public GitHub Pages demo exports the exact same weights and
+  preprocessing into a small browser runtime (`web/static-model.js`) that reproduces predictions,
+  Integrated Gradients, the playbook and CSV validation client-side — so the demo is free, instant and
+  always online without a backend.
 - **Responsible defaults.** Gender and senior-citizen status are excluded from the predictor set.
   Limitations, baseline results and attribution caveats are documented in the
   [model card](docs/MODEL_CARD.md).
@@ -66,6 +72,8 @@ decision a retention team could actually discuss:
 
 ## Architecture
 
+**Server mode** (reference implementation, used locally and in Docker):
+
 ```text
 Browser (vanilla JS dashboard, no build step)
    │  JSON /api/predict · multipart /api/predict/batch
@@ -80,6 +88,23 @@ ChurnPredictor (churnlens/inference.py)
    ├── Integrated Gradients (64 steps from reference profile) → 20 grouped drivers
    └── Retention playbook rules → up to three next steps
 ```
+
+**Static demo mode** (live on GitHub Pages, no backend):
+
+```text
+scripts/build_static.py
+   ├── reads artifacts/churn_mlp.pt + preprocessor.joblib + model_card.json
+   └── writes site/assets/model_bundle.json (weights, scaler stats, one-hot categories)
+                 │
+                 ▼
+Browser: web/static-model.js
+   ├── preprocessing + MLP forward pass + batch CSV validation
+   ├── Integrated Gradients implemented by hand in JS (matches the API to 4 decimals)
+   └── app.js switches to the browser runtime when window.CHURNLENS_STATIC === true
+```
+
+The browser runtime was parity-checked against the FastAPI service on 125 profiles (predictions,
+tiers, summaries, drivers and actions identical) and on the 12-row sample batch (responses identical).
 
 **Repository layout**
 
@@ -96,12 +121,16 @@ churnlens/
 │   ├── schemas.py             # Pydantic request/response models
 │   └── training.py            # Reproducible training, evaluation, export
 ├── web/                       # Dashboard: HTML, CSS, vanilla JS, self-hosted fonts
+│   └── static-model.js        # Browser-only inference runtime for GitHub Pages
 ├── artifacts/                 # Exported model, preprocessor, model card JSON
 ├── data/
 │   ├── raw/Telco-Customer-Churn.csv
 │   └── sample_batch.csv       # 12-row batch demo covering all three tiers
-├── scripts/train.py           # Training CLI
-├── tests/                     # 51 pytest tests
+├── scripts/
+│   ├── train.py               # Training CLI
+│   ├── build_static.py        # Exports the static GitHub Pages bundle
+│   └── deploy_pages.py        # Builds site/ and force-pushes it to gh-pages
+├── tests/                     # 56 pytest tests
 ├── docs/MODEL_CARD.md         # Detailed model card
 ├── Dockerfile · render.yaml
 ├── requirements.txt · requirements-dev.txt · pytest.ini
@@ -148,8 +177,8 @@ pytest -q
 ```
 
 The suite covers feature translation, batch CSV validation, API contracts, model invariants, risk-tier
-boundaries, baseline/metadata consistency, determinism, explanation completeness and a batch-vs-single
-parity check.
+boundaries, baseline/metadata consistency, determinism, explanation completeness, a batch-vs-single
+parity check and the exported GitHub Pages bundle (weights, rewrites and static build).
 
 ### Docker
 
@@ -159,6 +188,18 @@ docker run --rm -p 8000:8000 churnlens
 ```
 
 The image installs CPU-only PyTorch, runs as a non-root user and includes a `/api/health` health check.
+
+### Build the static browser demo
+
+```bash
+python scripts/build_static.py
+python -m http.server 8081 --directory site
+```
+
+`scripts/build_static.py` exports the trained weights, scaler statistics and one-hot categories into
+`site/assets/model_bundle.json`, copies the dashboard and writes a static `index.html` that loads
+`web/static-model.js`. Open `http://127.0.0.1:8081` to use the same app without a backend. This is the
+exact build deployed to GitHub Pages.
 
 ## API
 
@@ -288,7 +329,8 @@ Detailed methodology, metrics, confusion matrices and limitations: **[docs/MODEL
   model later.
 - **Why no build step for the frontend?** The dashboard is HTML, CSS and vanilla JavaScript with
   self-hosted fonts. It keeps the repository easy to review, starts instantly, and keeps the focus on
-  the ML and API layers.
+  the ML and API layers. The same files power both the FastAPI app and the serverless GitHub Pages
+  demo; only the model runtime switches from HTTP calls to `static-model.js`.
 - **Why exclude demographics?** Gender and senior-citizen status are sensitive attributes and are not
   needed for a service/billing risk demo. This does not prove fairness; proxy effects still need
   measurement.
@@ -297,6 +339,15 @@ Detailed methodology, metrics, confusion matrices and limitations: **[docs/MODEL
 
 ## Deployment notes
 
+- **GitHub Pages (live now):** https://provoda0.github.io/churnlens/ is built from the `gh-pages` branch.
+  It is a static bundle: all scoring, explanations, playbook rules and batch CSV validation run in the
+  visitor's browser using the exported model, so it stays online even when no server is running.
+  Rebuild and redeploy with:
+
+  ```bash
+  python scripts/build_static.py
+  python scripts/deploy_pages.py   # builds site/ and force-pushes it to the gh-pages branch
+  ```
 - **Render:** `render.yaml` is a ready Blueprint for a Docker web service with `/api/health` checks.
   Create a new Blueprint from the repository in Render and it will build the image and expose the app.
 - **Any Docker host:** build the image and set `PORT` if the platform requires a specific port.
@@ -307,8 +358,8 @@ Detailed methodology, metrics, confusion matrices and limitations: **[docs/MODEL
 - **Runtime environment variables:** `PORT` (default 8000), `CHURNLENS_ARTIFACTS_DIR` (default
   `./artifacts`).
 
-No live public demo is bundled with this repository snapshot; screenshots above come from the running
-local app.
+The README screenshots come from the running dashboard; the live GitHub Pages build adds a thin "Live
+demo" note under the header explaining that inference happens in the browser.
 
 ## Limitations
 

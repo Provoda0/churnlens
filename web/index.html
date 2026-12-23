@@ -9,10 +9,10 @@
       content="ChurnLens turns a customer profile into a calibrated churn risk score, the reasons behind it and the next best retention move."
     />
     <meta name="theme-color" content="#0d2a21" />
-    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#scorer">Skip to the live scorer</a>
@@ -461,7 +461,7 @@
               </li>
               <li>
                 <span class="check-icon"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                <div><strong>Validated before scoring.</strong> Columns, types and value ranges are checked server-side with Pydantic; problems are reported with the CSV row number.</div>
+                <div><strong>Validated before scoring.</strong> Every row is checked for missing columns, types and value ranges before inference; problems are reported with the CSV row number.</div>
               </li>
               <li>
                 <span class="check-icon"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
@@ -697,7 +697,7 @@
                 <span class="pipeline-number">04</span>
                 <span class="pipeline-icon"><svg class="icon" aria-hidden="true"><use href="#i-route" /></svg></span>
                 <h4>Score + why</h4>
-                <p>A calibrated risk tier, Integrated Gradients drivers and a three-step retention playbook from the FastAPI service.</p>
+                <p>A calibrated risk tier, Integrated Gradients drivers and a three-step retention playbook from the scoring runtime.</p>
               </li>
             </ol>
           </div>
@@ -758,6 +758,7 @@
     </footer>
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-    <script src="/app.js" defer></script>
+    <script>window.CHURNLENS_STATIC = false;</script>
+    <script src="app.js" defer></script>
   </body>
 </html>

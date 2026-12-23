@@ -219,6 +219,8 @@ pytest -q
 ```
 
 The training script reads `data/raw/Telco-Customer-Churn.csv`, uses seed 42, and rewrites
-`artifacts/churn_mlp.pt`, `artifacts/preprocessor.joblib` and `artifacts/model_card.json`. The 51-test
-suite checks data conversion, API contracts, batch scoring, metric consistency, threshold boundaries and
-Integrated Gradients completeness.
+`artifacts/churn_mlp.pt`, `artifacts/preprocessor.joblib` and `artifacts/model_card.json`. The 56-test
+suite checks data conversion, API contracts, batch scoring, metric consistency, threshold boundaries,
+Integrated Gradients completeness and the exported static GitHub Pages bundle. A browser-side parity
+check against the FastAPI service was also run on 125 profiles and the 12-row sample batch; predictions,
+tiers, summaries, drivers, actions and batch results matched.

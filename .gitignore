@@ -27,3 +27,6 @@ Thumbs.db
 # Local scratch
 *.log
 tmp/
+
+# Built static site for GitHub Pages (deployed to the gh-pages branch)
+site/

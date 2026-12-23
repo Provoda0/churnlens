@@ -5,7 +5,7 @@
 
 @font-face {
   font-family: "Manrope";
-  src: url("/assets/fonts/manrope.woff2") format("woff2");
+  src: url("assets/fonts/manrope.woff2") format("woff2");
   font-style: normal;
   font-weight: 400 800;
   font-display: swap;
@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: "Fraunces";
-  src: url("/assets/fonts/fraunces.woff2") format("woff2");
+  src: url("assets/fonts/fraunces.woff2") format("woff2");
   font-style: normal;
   font-weight: 500 700;
   font-display: swap;
@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: "Fraunces";
-  src: url("/assets/fonts/fraunces-italic.woff2") format("woff2");
+  src: url("assets/fonts/fraunces-italic.woff2") format("woff2");
   font-style: italic;
   font-weight: 500 700;
   font-display: swap;
@@ -2191,6 +2191,10 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
 }
 
+.batch-copy {
+  min-width: 0;
+}
+
 .batch-copy h2 {
   margin: 0 0 20px;
   font-family: var(--font-display);
@@ -2260,6 +2264,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .batch-panel {
+  min-width: 0;
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 28px;
@@ -2382,6 +2387,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .batch-results {
+  min-width: 0;
   margin-top: 16px;
 }
 
@@ -3360,7 +3366,7 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .batch-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
 
