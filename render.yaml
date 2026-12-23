@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: churnlens
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: CHURNLENS_ARTIFACTS_DIR
+        value: /app/artifacts

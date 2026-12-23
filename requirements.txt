@@ -1,0 +1,11 @@
+# Tested with Python 3.12. For CPU-only PyTorch on Linux, install torch from
+# https://download.pytorch.org/whl/cpu first (the Dockerfile does this).
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+python-multipart==0.0.37
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+joblib==1.6.0
+torch==2.16.0

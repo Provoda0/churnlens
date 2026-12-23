@@ -1,0 +1,414 @@
+{
+  "name": "ChurnLens MLP",
+  "version": "1.0.0",
+  "trained_at": "2026-12-23T16:24:23+00:00",
+  "framework": "PyTorch 2.16.0+cpu",
+  "environment": {
+    "python": "3.12.10",
+    "scikit_learn": "1.10.0",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.5.5"
+  },
+  "dataset": {
+    "name": "IBM Telco Customer Churn",
+    "source_url": "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv",
+    "raw_rows": 7043,
+    "rows_used": 7043,
+    "churn_rate": 0.2654,
+    "features_used": 17,
+    "missing_total_charges_imputed_with_zero": 11,
+    "excluded_columns": [
+      "customerID",
+      "gender",
+      "SeniorCitizen",
+      "Churn"
+    ],
+    "exclusion_note": "Customer ID is an identifier. Gender and senior-citizen status are sensitive attributes and are intentionally excluded from the predictor set."
+  },
+  "split": {
+    "train": 4929,
+    "validation": 1057,
+    "test": 1057,
+    "strategy": "Stratified 70 / 15 / 15 random split",
+    "random_seed": 42
+  },
+  "features": {
+    "count": 17,
+    "numeric": [
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "categorical": [
+      "Partner",
+      "Dependents",
+      "PhoneService",
+      "MultipleLines",
+      "InternetService",
+      "OnlineSecurity",
+      "OnlineBackup",
+      "DeviceProtection",
+      "TechSupport",
+      "StreamingTV",
+      "StreamingMovies",
+      "Contract",
+      "PaperlessBilling",
+      "PaymentMethod"
+    ],
+    "engineered_numeric": [
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges",
+      "avg_paid_per_month",
+      "current_vs_avg_monthly",
+      "is_new_customer",
+      "is_month_to_month",
+      "has_fiber_optic",
+      "is_electronic_check",
+      "has_autopay",
+      "addon_count",
+      "support_addon_count"
+    ],
+    "engineered_notes": {
+      "avg_paid_per_month": "TotalCharges / max(tenure, 1); equals MonthlyCharges when tenure is 0.",
+      "current_vs_avg_monthly": "MonthlyCharges minus avg_paid_per_month; positive when the current bill is above the historical average.",
+      "is_new_customer": "1 when tenure is 6 months or less, else 0.",
+      "is_month_to_month": "1 for a month-to-month contract, else 0.",
+      "has_fiber_optic": "1 when InternetService is Fiber optic, else 0.",
+      "is_electronic_check": "1 when PaymentMethod is Electronic check, else 0.",
+      "has_autopay": "1 for bank-transfer or credit-card automatic payment, else 0.",
+      "addon_count": "Number of Yes values across the six internet add-ons.",
+      "support_addon_count": "Number of Yes values across OnlineSecurity and TechSupport."
+    },
+    "transformed_dim": 51
+  },
+  "architecture": {
+    "type": "Multilayer perceptron (MLP)",
+    "input_dim": 51,
+    "hidden_dims": [
+      128,
+      64
+    ],
+    "dropout": [
+      0.25,
+      0.2
+    ],
+    "activation": "ReLU",
+    "normalization": "BatchNorm1d",
+    "parameters": 15361
+  },
+  "training": {
+    "epochs_run": 29,
+    "best_epoch": 4,
+    "best_validation_roc_auc": 0.8291,
+    "batch_size": 64,
+    "max_epochs": 180,
+    "early_stopping_patience": 25,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "optimizer": "AdamW",
+    "loss": "BCEWithLogitsLoss",
+    "seed": 42
+  },
+  "threshold": 0.41,
+  "threshold_strategy": "Maximize F1 on the validation split",
+  "metrics": {
+    "mlp": {
+      "roc_auc": 0.8522,
+      "pr_auc": 0.66,
+      "accuracy": 0.7881,
+      "precision": 0.5848,
+      "recall": 0.6893,
+      "f1": 0.6328,
+      "confusion_matrix": {
+        "true_negative": 640,
+        "false_positive": 137,
+        "false_negative": 87,
+        "true_positive": 193
+      },
+      "threshold": 0.41
+    },
+    "mlp_at_0_5": {
+      "roc_auc": 0.8522,
+      "pr_auc": 0.66,
+      "accuracy": 0.8023,
+      "precision": 0.6449,
+      "recall": 0.5643,
+      "f1": 0.6019,
+      "confusion_matrix": {
+        "true_negative": 690,
+        "false_positive": 87,
+        "false_negative": 122,
+        "true_positive": 158
+      },
+      "threshold": 0.5
+    },
+    "baseline_logistic_regression": {
+      "roc_auc": 0.8529,
+      "pr_auc": 0.6647,
+      "accuracy": 0.7455,
+      "precision": 0.5123,
+      "recall": 0.8179,
+      "f1": 0.63,
+      "confusion_matrix": {
+        "true_negative": 559,
+        "false_positive": 218,
+        "false_negative": 51,
+        "true_positive": 229
+      },
+      "threshold": 0.5,
+      "note": "Logistic baseline uses class_weight='balanced' and a 0.5 threshold."
+    }
+  },
+  "risk_tiers": {
+    "low": {
+      "label": "Low risk",
+      "min": 0.0,
+      "max": 0.35
+    },
+    "watch": {
+      "label": "Watch",
+      "min": 0.35,
+      "max": 0.6
+    },
+    "high": {
+      "label": "High risk",
+      "min": 0.6,
+      "max": 1.0
+    }
+  },
+  "global_drivers": [
+    {
+      "feature": "total_charges",
+      "label": "Total charges",
+      "importance": 0.3517,
+      "std": 0.0181
+    },
+    {
+      "feature": "tenure",
+      "label": "Tenure",
+      "importance": 0.1533,
+      "std": 0.0149
+    },
+    {
+      "feature": "monthly_charges",
+      "label": "Monthly charges",
+      "importance": 0.0349,
+      "std": 0.0092
+    },
+    {
+      "feature": "contract",
+      "label": "Contract",
+      "importance": 0.0259,
+      "std": 0.0133
+    },
+    {
+      "feature": "internet_service",
+      "label": "Internet service",
+      "importance": 0.0215,
+      "std": 0.0019
+    },
+    {
+      "feature": "tech_support",
+      "label": "Tech support",
+      "importance": 0.0046,
+      "std": 0.0025
+    },
+    {
+      "feature": "payment_method",
+      "label": "Payment method",
+      "importance": 0.0039,
+      "std": 0.0011
+    },
+    {
+      "feature": "streaming_movies",
+      "label": "Streaming movies",
+      "importance": 0.0038,
+      "std": 0.0009
+    },
+    {
+      "feature": "multiple_lines",
+      "label": "Multiple lines",
+      "importance": 0.0032,
+      "std": 0.0007
+    },
+    {
+      "feature": "online_security",
+      "label": "Online security",
+      "importance": 0.0032,
+      "std": 0.0022
+    },
+    {
+      "feature": "paperless_billing",
+      "label": "Paperless billing",
+      "importance": 0.0031,
+      "std": 0.0013
+    },
+    {
+      "feature": "phone_service",
+      "label": "Phone service",
+      "importance": 0.0022,
+      "std": 0.0003
+    },
+    {
+      "feature": "partner",
+      "label": "Partner",
+      "importance": 0.0014,
+      "std": 0.0003
+    },
+    {
+      "feature": "streaming_tv",
+      "label": "Streaming TV",
+      "importance": 0.0014,
+      "std": 0.0011
+    },
+    {
+      "feature": "dependents",
+      "label": "Dependents",
+      "importance": 0.0009,
+      "std": 0.0007
+    },
+    {
+      "feature": "online_backup",
+      "label": "Online backup",
+      "importance": 0.0009,
+      "std": 0.0012
+    },
+    {
+      "feature": "device_protection",
+      "label": "Device protection",
+      "importance": -0.0002,
+      "std": 0.0012
+    }
+  ],
+  "explanations": {
+    "method": "Integrated Gradients on the transformed feature space, with the reference profile as the baseline. Attributions are summed inside each raw feature group and reported in percentage points of churn probability.",
+    "reference_profile": [
+      {
+        "feature": "partner",
+        "raw_column": "Partner",
+        "label": "Partner",
+        "value": "No",
+        "display": "No"
+      },
+      {
+        "feature": "dependents",
+        "raw_column": "Dependents",
+        "label": "Dependents",
+        "value": "No",
+        "display": "No"
+      },
+      {
+        "feature": "tenure",
+        "raw_column": "tenure",
+        "label": "Tenure",
+        "value": 24,
+        "display": "24 months"
+      },
+      {
+        "feature": "phone_service",
+        "raw_column": "PhoneService",
+        "label": "Phone service",
+        "value": "Yes",
+        "display": "Yes"
+      },
+      {
+        "feature": "multiple_lines",
+        "raw_column": "MultipleLines",
+        "label": "Multiple lines",
+        "value": "No",
+        "display": "No"
+      },
+      {
+        "feature": "internet_service",
+        "raw_column": "InternetService",
+        "label": "Internet service",
+        "value": "DSL",
+        "display": "DSL"
+      },
+      {
+        "feature": "online_security",
+        "raw_column": "OnlineSecurity",
+        "label": "Online security",
+        "value": "Yes",
+        "display": "Yes"
+      },
+      {
+        "feature": "online_backup",
+        "raw_column": "OnlineBackup",
+        "label": "Online backup",
+        "value": "No",
+        "display": "No"
+      },
+      {
+        "feature": "device_protection",
+        "raw_column": "DeviceProtection",
+        "label": "Device protection",
+        "value": "No",
+        "display": "No"
+      },
+      {
+        "feature": "tech_support",
+        "raw_column": "TechSupport",
+        "label": "Tech support",
+        "value": "No",
+        "display": "No"
+      },
+      {
+        "feature": "streaming_tv",
+        "raw_column": "StreamingTV",
+        "label": "Streaming TV",
+        "value": "No",
+        "display": "No"
+      },
+      {
+        "feature": "streaming_movies",
+        "raw_column": "StreamingMovies",
+        "label": "Streaming movies",
+        "value": "No",
+        "display": "No"
+      },
+      {
+        "feature": "contract",
+        "raw_column": "Contract",
+        "label": "Contract",
+        "value": "One year",
+        "display": "One year"
+      },
+      {
+        "feature": "paperless_billing",
+        "raw_column": "PaperlessBilling",
+        "label": "Paperless billing",
+        "value": "No",
+        "display": "No"
+      },
+      {
+        "feature": "payment_method",
+        "raw_column": "PaymentMethod",
+        "label": "Payment method",
+        "value": "Credit card (automatic)",
+        "display": "Credit card (automatic)"
+      },
+      {
+        "feature": "monthly_charges",
+        "raw_column": "MonthlyCharges",
+        "label": "Monthly charges",
+        "value": 55.0,
+        "display": "$55.00"
+      },
+      {
+        "feature": "total_charges",
+        "raw_column": "TotalCharges",
+        "label": "Total charges",
+        "value": 1320.0,
+        "display": "$1,320.00"
+      }
+    ],
+    "reference_probability": 0.0668,
+    "method_parameters": {
+      "steps": 64,
+      "baseline": "reference_profile"
+    },
+    "caveat": "Associational explanations, not causal effects."
+  }
+}
